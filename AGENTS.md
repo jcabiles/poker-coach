@@ -4,10 +4,11 @@ Rules for every coding agent in this repo (Claude Code, Codex, Gemini). Claude a
 `.claude/CLAUDE.md`, which imports this file. The shared rules in `~/.claude/AGENTS.md` apply too;
 this file adds the repo's specifics and how to work a ticket.
 
-- **Check command:** `make check` (format check, lint, type check and tests for the backend and the
-  frontend, plus a frontend build; about 13 minutes). Run it before you stop; a red or unrun
-  check means the work is not done. Never run two checks at once: the backend probe migrates the
-  local database.
+- **Check command:** `make check-changed`, which runs only the checks that the changed files need
+  (`scripts/check_map.toml`) and runs `make check` for a file it does not know. Run it before you
+  stop; a red or unrun check means the work is not done. The full check, `make check` (both halves
+  and a frontend build, about 13 minutes), runs once, on the commit that merges. Never run two
+  checks at once: the backend probe migrates the local database.
 - **Tickets for agents** are in `docs/ai-dlc/agent-tickets.md`. Take one at a time, in its own
   worktree. Roadmap items not listed there are not ready for agents.
 - **Never push, merge or check a ticket box.** A reviewer re-runs the check and records the
@@ -51,7 +52,8 @@ A ticket worktree has no `backend/.venv` or `frontend/node_modules` of its own. 
 the main checkout's copies into the worktree (git ignores the links), so `make check` works there.
 
 ```
-make check                  # the gate: both halves
+make check-changed          # work in progress: only the checks that the changed files need
+make check                  # the gate before a merge: both halves
 make check-backend          # ruff format check, ruff, mypy, ./scripts/verify.sh
 make check-frontend         # Biome format and lint, tsc, vitest, vite build
 make fix                    # autofix with the formatters
@@ -117,7 +119,7 @@ repo; if the ticket needs one, stop and say so.
 4. **Write the failing test first.** Add a test that fails because of the bug, then fix the code,
    then confirm the test passes. Change only what the ticket needs. Gemini writes the test and
    the fix but cannot run them, and says so.
-5. **Run `make check` inside the worktree** and report its last lines. Gemini cannot run it: say
+5. **Run `make check-changed` inside the worktree** and report its last lines. Gemini cannot run it: say
    so, and the caller runs it.
 6. **Commit** (Codex asks approval; Gemini never commits):
    - Subject: Conventional Commits (`fix:`, `test:`, `refactor:`, `docs:`, `chore:`),

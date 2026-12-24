@@ -36,7 +36,8 @@ include = ["app*"]
 testpaths = ["tests"]
 # Put the backend root on sys.path so `tests.<module>` imports resolve under a
 # bare `pytest` (CI), not just `python -m pytest` (which injects the CWD).
-pythonpath = ["."]
+# ../scripts holds check_changed.py, which test_check_changed.py imports.
+pythonpath = [".", "../scripts"]
 
 [tool.mypy]
 python_version = "3.12"

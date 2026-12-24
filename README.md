@@ -68,6 +68,7 @@ cd frontend && npm run dev
 
 **Checks — one gate, same locally and in CI:**
 ```bash
+make check-changed    # only the checks that the changed files need
 make check            # format check + lint + type check + tests, both halves
 make check-backend    # ruff format --check · ruff check · mypy app · ./scripts/verify.sh
 make check-frontend   # biome format · biome ci · tsc --noEmit · vitest run · vite build
