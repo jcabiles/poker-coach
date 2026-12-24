@@ -1,5 +1,6 @@
 # The one gate: `make check` runs format check + lint + type check + tests for both halves.
 # CI runs the same two halves (check-backend, check-frontend). `make fix` applies the formatters.
+# `make check-changed` runs only the checks that the changed files need (scripts/check_map.toml).
 # Backend commands run from backend/ with PYTHONPATH=. so a worktree checks its own source,
 # not the main checkout the shared venv was installed from.
 
@@ -10,11 +11,14 @@ FRONTEND := frontend
 VENV     := $(BACKEND)/.venv/bin
 NPMBIN   := $(FRONTEND)/node_modules/.bin
 
-.PHONY: check check-backend check-frontend fix \
+.PHONY: check check-changed check-backend check-frontend fix \
         fmt-check-backend lint-backend typecheck-backend test-backend \
         fmt-check-frontend lint-frontend typecheck-frontend test-frontend build-frontend
 
 check: check-backend check-frontend
+
+check-changed:
+	$(VENV)/python scripts/check_changed.py
 
 check-backend: fmt-check-backend lint-backend typecheck-backend test-backend
 check-frontend: fmt-check-frontend lint-frontend typecheck-frontend test-frontend build-frontend

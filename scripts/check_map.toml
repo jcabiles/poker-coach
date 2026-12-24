@@ -1,0 +1,39 @@
+# What `make check-changed` runs for each kind of change. scripts/check_changed.py reads this file.
+# A changed file that nothing here or in the tests covers runs the full check, `make check`.
+
+base = "main"                    # the branch that work merges into
+python_dir = "backend"           # the folder that holds pyproject.toml
+test_roots = ["backend/tests"]   # folders with Python tests
+source_roots = ["backend", "scripts"]
+code = true                      # false: every code change runs the full check
+
+# Docs that need no code tests. Only .md files count. A test that holds a doc's name runs when it changes.
+# The merge check reads this list from the base branch.
+docs = ["README.md", "AGENTS.md", ".claude/CLAUDE.md", "s3-build-handoff.md", "docs/**/*.md"]
+
+[[steps]]
+name = "format"
+run = ["{python}", "-m", "ruff", "format", "--check", "."]
+cwd = "backend"
+code_only = true
+
+[[steps]]
+name = "lint"
+run = ["{python}", "-m", "ruff", "check", "."]
+cwd = "backend"
+code_only = true
+
+[[steps]]
+name = "types"
+run = ["bash", "-c", "PYTHONPATH=. .venv/bin/mypy app"]
+cwd = "backend"
+code_only = true
+
+[[areas]]
+paths = ["frontend/**"]
+run = [
+  ["bash", "-c", "cd frontend && node_modules/.bin/biome ci src"],
+  ["bash", "-c", "cd frontend && node_modules/.bin/tsc --noEmit"],
+  ["bash", "-c", "cd frontend && node_modules/.bin/vitest run"],
+  ["bash", "-c", "cd frontend && node_modules/.bin/vite build"],
+]

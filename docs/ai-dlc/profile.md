@@ -17,6 +17,8 @@ active:       bot-realism-6max
 
 verify:
   check: make check                   # THE gate — format check + lint + types + tests, both halves (CI runs the same)
+  changed: make check-changed         # work in progress: only the checks that the changed files need
+  test_files: backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml {files}
   test:  ./scripts/verify.sh          # leaf: backend pytest + boot probe → "BACKEND VERIFY OK" (never two at once)
   lint:  cd backend && ruff check . && ruff format --check . ; cd frontend && npm run lint   # ruff + Biome
   types: cd backend && PYTHONPATH=. .venv/bin/mypy app ; cd frontend && npm run typecheck
